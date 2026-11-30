@@ -9,6 +9,8 @@ import { sendDailyStats, sendWeeklyStats } from './scheduler/dailyStatsJob.js'
 import { processDoctorInviteFollowUps } from './scheduler/doctorInviteFollowUp.js'
 import { processPatientRetentionFollowUps } from './scheduler/patientRetentionFollowUp.js'
 import { processConsultationStartReminders } from './scheduler/consultationStartReminder.js'
+import { processConsultationEndReminders } from './scheduler/consultationEndReminder.js'
+import { runConsultationSweep } from './scheduler/consultationSweep.js'
 import { getBullMQConnectionOptions, getRedisUrl } from './redis.js'
 
 export const SCHEDULED_JOBS_QUEUE = 'doxa-scheduled-jobs'
@@ -22,6 +24,8 @@ export type ScheduledJobName =
   | 'doctor-invite-followup'
   | 'patient-retention-followup'
   | 'consultation-start-reminder'
+  | 'consultation-end-reminder'
+  | 'consultation-sweep'
 
 type SupportedJobName = ScheduledJobName
 
@@ -119,6 +123,10 @@ const processScheduledJob = async (job: Job) => {
       return processPatientRetentionFollowUps()
     case 'consultation-start-reminder':
       return processConsultationStartReminders()
+    case 'consultation-end-reminder':
+      return processConsultationEndReminders()
+    case 'consultation-sweep':
+      return runConsultationSweep()
     default:
       throw new Error(`Unsupported scheduled job: ${job.name}`)
   }
@@ -241,6 +249,32 @@ export const startRedisJobWorker = async () => {
     { pattern: '*/5 * * * *', tz: 'Africa/Lagos' },
     {
       name: 'consultation-start-reminder',
+      data: {},
+      opts: {
+        attempts: 1,
+        removeOnComplete: 30,
+        removeOnFail: 100
+      }
+    }
+  )
+  await queue.upsertJobScheduler(
+    'consultation-end-reminder-15m',
+    { pattern: '*/15 * * * *', tz: 'Africa/Lagos' },
+    {
+      name: 'consultation-end-reminder',
+      data: {},
+      opts: {
+        attempts: 1,
+        removeOnComplete: 30,
+        removeOnFail: 100
+      }
+    }
+  )
+  await queue.upsertJobScheduler(
+    'consultation-sweep-15m',
+    { pattern: '*/15 * * * *', tz: 'Africa/Lagos' },
+    {
+      name: 'consultation-sweep',
       data: {},
       opts: {
         attempts: 1,

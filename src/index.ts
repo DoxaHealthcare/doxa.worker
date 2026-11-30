@@ -13,6 +13,7 @@ import {
   scheduleDailyStatsJob,
   scheduleRetentionAndFollowUpJobs,
   scheduleConsultationStartReminderJob,
+  scheduleConsultationEndReminderJob,
   scheduleConsultationSweepJob
 } from "./utils/scheduler.js";
 import { getRedisUrl } from "./utils/redis.js";
@@ -199,6 +200,7 @@ async function startServer() {
       scheduleDailyStatsJob();
       scheduleRetentionAndFollowUpJobs();
       scheduleConsultationStartReminderJob();
+      scheduleConsultationEndReminderJob();
       scheduleConsultationSweepJob();
     }
 

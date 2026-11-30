@@ -9,6 +9,7 @@ import { sendDailyStats, sendWeeklyStats } from './scheduler/dailyStatsJob.js'
 import { processDoctorInviteFollowUps } from './scheduler/doctorInviteFollowUp.js'
 import { processPatientRetentionFollowUps } from './scheduler/patientRetentionFollowUp.js'
 import { processConsultationStartReminders } from './scheduler/consultationStartReminder.js'
+import { processConsultationEndReminders } from './scheduler/consultationEndReminder.js'
 import { runConsultationSweep } from './scheduler/consultationSweep.js'
 
 const restoredJobs: Record<string, Job> = {}
@@ -43,6 +44,22 @@ export const scheduleConsultationStartReminderJob = (): void => {
   })
 
   logger.info('Consultation start reminder job scheduled (every 5 minutes)')
+}
+
+export const scheduleConsultationEndReminderJob = (): void => {
+  // Every 15 minutes - emails fire within ~15 min of each daily 24h mark
+  scheduleJob('*/15 * * * *', async () => {
+    logger.info('Executing scheduled consultation end reminder scan...')
+    try {
+      await processConsultationEndReminders()
+    } catch (err: any) {
+      logger.error('Error executing consultation end reminder scan:', {
+        error: err?.message || err
+      })
+    }
+  })
+
+  logger.info('Consultation end reminder job scheduled (every 15 minutes)')
 }
 
 export const scheduleConsultationSweepJob = (): void => {

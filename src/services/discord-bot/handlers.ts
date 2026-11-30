@@ -432,10 +432,16 @@ export function registerDoctorOnboardingHandler() {
             }
           }
 
-          await sendEmail(targetEmail, 'Welcome to Doxa Healthcare — Doctor Onboarding', 'onboarded-doctor', {
-            fullName: name,
-            resetLink
-          })
+          await sendEmail(
+            targetEmail,
+            'Welcome to Doxa Healthcare — Doctor Onboarding',
+            'onboarded-doctor',
+            {
+              fullName: name,
+              resetLink
+            },
+            'doctor'
+          )
         } catch (emailErr: any) {
           logger.error('Discord onboarding: Failed to send email', { error: emailErr?.message || String(emailErr) })
         }

@@ -91,7 +91,8 @@ export const sendPendingConsultationPaymentReminder = async (
         virtualBank: 'Wema Bank',
         amount,
         paymentDashboardLink
-      }
+      },
+      'consultation'
     )
 
     logger.info('Payment reminder email sent', {

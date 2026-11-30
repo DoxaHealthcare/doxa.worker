@@ -30,12 +30,18 @@ const unSeenEmail = async ({
     senderName: sender?.fullName
   })
 
-  await sendTemplateEmail(receiver?.email, subject, 'unseen-message', {
-    fullName: sender?.fullName || 'User',
-    unseenMessages: String(unseenMessages || 0),
-    profileImage: sender?.profileImage || '',
-    userType
-  })
+  await sendTemplateEmail(
+    receiver?.email,
+    subject,
+    'unseen-message',
+    {
+      fullName: sender?.fullName || 'User',
+      unseenMessages: String(unseenMessages || 0),
+      profileImage: sender?.profileImage || '',
+      userType
+    },
+    'messages'
+  )
 
   logger.info('Unseen-message email sent', {
     to: receiver?.email,

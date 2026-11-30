@@ -130,7 +130,7 @@ const sendFeedbackPrompt = async (
         consultationTime: String(consultation?.time || ''),
         reviewLink
       },
-      'consultation'
+      'feedback'
     )
   } else {
     logger.warn('Feedback prompt: patient email not available', {

@@ -115,7 +115,8 @@ export const expirePendingConsultationTransaction = async (
         supportEmail,
         expiryDate,
         expiryTime
-      }
+      },
+      'consultation'
     )
 
     logger.info('Expired email sent and transaction marked expired', {

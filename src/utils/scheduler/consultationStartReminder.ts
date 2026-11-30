@@ -132,7 +132,7 @@ export const processConsultationStartReminders = async (): Promise<void> => {
               reminderLabel: label,
               consultationDashboardLink
             },
-            'consultation'
+            'consultation-remind'
           )
         } else {
           logger.warn('Consultation reminder: doctor email not available', {

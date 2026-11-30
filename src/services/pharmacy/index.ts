@@ -129,7 +129,7 @@ export class PharmacyService {
           pharmacyName,
           resetLink
         },
-        'onboarding'
+        'pharmacy'
       )
 
       logger.info('PharmacyService.onboardPharmacy: Pharmacy onboarded successfully', {

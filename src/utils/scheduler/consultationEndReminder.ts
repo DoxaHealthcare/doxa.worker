@@ -177,7 +177,7 @@ export const processConsultationEndReminders = async (
               daysPending: String(dueIndex),
               consultationDashboardLink
             },
-            'consultation'
+            'consultation-remind'
           )
         } else {
           logger.warn('Consultation end reminder: doctor email not available', {

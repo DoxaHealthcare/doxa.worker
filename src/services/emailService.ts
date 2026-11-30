@@ -1,7 +1,7 @@
 import { parseTemplate } from '../utils/templateParser.js'
 import logger from '../utils/logger.js'
 import { Resend } from 'resend'
-import { EmailFrom } from '../utils/contant/index.js'
+import { EmailFrom, EMAILS_FROM } from '../utils/contant/index.js'
 
 export const sendEmail = async (
   to: string,
@@ -29,9 +29,11 @@ export const sendEmail = async (
 
     const apiKey = process.env.RESEND_API_KEY
     const domain = process.env.DOMAIN_NAME
-    const fromEmail = process.env.EMAIL_FROM && process.env.EMAIL_FROM.includes('@')
-      ? process.env.EMAIL_FROM
-      : `${from}@${domain}`
+    const fromEmail =
+      EMAILS_FROM[from] ||
+      (process.env.EMAIL_FROM && process.env.EMAIL_FROM.includes('@')
+        ? process.env.EMAIL_FROM
+        : `${from}@${domain}`)
 
     const fromName = process.env.EMAIL_FROM_NAME || 'Doxa Healthcare'
 

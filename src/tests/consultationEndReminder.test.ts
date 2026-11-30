@@ -160,6 +160,7 @@ test('sends one email to the doctor once 24h has passed', async () => {
   assert.equal(emails.length, 1)
   assert.equal(emails[0][0], 'doc@example.com')
   assert.equal(emails[0][2], 'doctor-consultation-end-reminder')
+  assert.equal(emails[0][4], 'consultation-remind')
   assert.equal(store.get('consultations/c1').endReminderSentIndex, 1)
 })
 

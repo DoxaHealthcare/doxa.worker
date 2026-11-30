@@ -9,6 +9,7 @@ export const EMAILS_FROM = {
   system: `system@${domain}`,
   onboarding: `onboarding@${domain}`,
   consultation: `consultation@${domain}`,
+  'consultation-remind': `consultation-remind@doxahealth.ng`,
   consumer: `consumer@${domain}`,
   support: `support@${domain}`
 }

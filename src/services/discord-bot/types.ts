@@ -50,6 +50,7 @@ export type ApprovalTokenData = {
 export type ContactUsPayload = {
   fullName: string
   email: string
+  phone: string
   subject: string
   message: string
 }

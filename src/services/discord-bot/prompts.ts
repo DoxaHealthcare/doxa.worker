@@ -273,6 +273,7 @@ export async function sendContactUsNotification(
     .addFields([
       { name: 'Full Name', value: payload.fullName || 'N/A', inline: true },
       { name: 'Email', value: payload.email || 'N/A', inline: true },
+      { name: 'Phone', value: payload.phone || 'N/A', inline: true },
       { name: 'Subject', value: payload.subject || 'N/A', inline: false },
       { name: 'Message', value: payload.message || 'N/A', inline: false }
     ])

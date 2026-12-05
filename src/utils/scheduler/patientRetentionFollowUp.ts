@@ -15,6 +15,7 @@ export const processPatientRetentionFollowUps = async (): Promise<void> => {
     const ONE_HOUR = 60 * 60 * 1000
     const ONE_DAY = 24 * ONE_HOUR
     const THREE_DAYS = 3 * ONE_DAY
+    const SIX_DAYS = 6 * ONE_DAY
     const FOURTEEN_DAYS = 14 * ONE_DAY
 
     // Query patients created within the last 14 days
@@ -75,6 +76,36 @@ export const processPatientRetentionFollowUps = async (): Promise<void> => {
             `• **Patient:** ${fullName} (<${email}>)\n` +
             `• **Patient ID:** \`${patientId}\`\n` +
             `• **Status:** Reminded to verify unconfirmed account.`
+          ).catch(() => {})
+        }
+
+        // Final warning: the account is permanently deleted 7 days after signup
+        // (see unverifiedSignupCleanup). Give one last nudge ~24h before.
+        if (timeSinceSignup >= SIX_DAYS && !patient.deletionWarningSentAt) {
+          logger.info('Sending account-deletion warning to unverified patient', { patientId, email })
+          const verifyUrl = `${frontendBaseUrl}/patient/signin`
+
+          await sendEmail(
+            email,
+            'Your Doxa Healthcare account will be deleted soon',
+            'patient-account-deletion-warning',
+            {
+              fullName,
+              verifyUrl,
+              subject: 'Your Doxa Healthcare account will be deleted soon'
+            },
+            'onboarding'
+          )
+
+          await updateDBAdmin('patients', patientId, {
+            deletionWarningSentAt: new Date().toISOString()
+          })
+
+          await discordBotService.sendLogMessage(
+            `⚠️ **[Patient Retention] Account Deletion Warning**\n` +
+            `• **Patient:** ${fullName} (<${email}>)\n` +
+            `• **Patient ID:** \`${patientId}\`\n` +
+            `• **Status:** Still unverified at day 6; warned of pending deletion.`
           ).catch(() => {})
         }
         // If unverified, don't ask to book doctor yet

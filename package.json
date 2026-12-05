@@ -5,7 +5,7 @@
   "main": "index.js",
   "type": "module",
   "scripts": {
-    "test": "tsx src/tests/*.test.ts",
+    "test": "node --import tsx --test src/tests/*.test.ts",
     "dev": "nodemon --exec 'node --import tsx/esm' src/index.ts",
     "start": "tsx src/index.ts",
     "campaign:dry-run": "tsx scripts/runInitialFollowUpCampaign.ts --dry-run",

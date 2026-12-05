@@ -11,6 +11,7 @@ import { processPatientRetentionFollowUps } from './scheduler/patientRetentionFo
 import { processConsultationStartReminders } from './scheduler/consultationStartReminder.js'
 import { processConsultationEndReminders } from './scheduler/consultationEndReminder.js'
 import { runConsultationSweep } from './scheduler/consultationSweep.js'
+import { runUnverifiedSignupCleanup } from './scheduler/unverifiedSignupCleanup.js'
 import { getBullMQConnectionOptions, getRedisUrl } from './redis.js'
 
 export const SCHEDULED_JOBS_QUEUE = 'doxa-scheduled-jobs'
@@ -26,6 +27,7 @@ export type ScheduledJobName =
   | 'consultation-start-reminder'
   | 'consultation-end-reminder'
   | 'consultation-sweep'
+  | 'unverified-signup-cleanup'
 
 type SupportedJobName = ScheduledJobName
 
@@ -127,6 +129,8 @@ const processScheduledJob = async (job: Job) => {
       return processConsultationEndReminders()
     case 'consultation-sweep':
       return runConsultationSweep()
+    case 'unverified-signup-cleanup':
+      return runUnverifiedSignupCleanup()
     default:
       throw new Error(`Unsupported scheduled job: ${job.name}`)
   }
@@ -275,6 +279,19 @@ export const startRedisJobWorker = async () => {
     { pattern: '*/15 * * * *', tz: 'Africa/Lagos' },
     {
       name: 'consultation-sweep',
+      data: {},
+      opts: {
+        attempts: 1,
+        removeOnComplete: 30,
+        removeOnFail: 100
+      }
+    }
+  )
+  await queue.upsertJobScheduler(
+    'unverified-signup-cleanup-daily',
+    { pattern: '0 3 * * *', tz: 'Africa/Lagos' },
+    {
+      name: 'unverified-signup-cleanup',
       data: {},
       opts: {
         attempts: 1,

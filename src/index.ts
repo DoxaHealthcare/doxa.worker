@@ -14,7 +14,8 @@ import {
   scheduleRetentionAndFollowUpJobs,
   scheduleConsultationStartReminderJob,
   scheduleConsultationEndReminderJob,
-  scheduleConsultationSweepJob
+  scheduleConsultationSweepJob,
+  scheduleUnverifiedSignupCleanupJob
 } from "./utils/scheduler.js";
 import { getRedisUrl } from "./utils/redis.js";
 import { startRedisJobWorker } from "./utils/jobQueue.js";
@@ -202,6 +203,7 @@ async function startServer() {
       scheduleConsultationStartReminderJob();
       scheduleConsultationEndReminderJob();
       scheduleConsultationSweepJob();
+      scheduleUnverifiedSignupCleanupJob();
     }
 
     const PORT = process.env.PORT;

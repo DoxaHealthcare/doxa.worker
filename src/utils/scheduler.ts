@@ -11,6 +11,7 @@ import { processPatientRetentionFollowUps } from './scheduler/patientRetentionFo
 import { processConsultationStartReminders } from './scheduler/consultationStartReminder.js'
 import { processConsultationEndReminders } from './scheduler/consultationEndReminder.js'
 import { runConsultationSweep } from './scheduler/consultationSweep.js'
+import { runUnverifiedSignupCleanup } from './scheduler/unverifiedSignupCleanup.js'
 
 const restoredJobs: Record<string, Job> = {}
 
@@ -76,6 +77,23 @@ export const scheduleConsultationSweepJob = (): void => {
   })
 
   logger.info('Stale consultation sweep job scheduled (every 15 minutes)')
+}
+
+export const scheduleUnverifiedSignupCleanupJob = (): void => {
+  // Daily at 3 AM - permanently deletes unverified signups older than 7 days.
+  // Dry-run is the default; see unverifiedSignupCleanup.ts for the guards.
+  scheduleJob('0 3 * * *', async () => {
+    logger.info('Executing scheduled unverified signup cleanup...')
+    try {
+      await runUnverifiedSignupCleanup()
+    } catch (err: any) {
+      logger.error('Error executing unverified signup cleanup:', {
+        error: err?.message || err
+      })
+    }
+  })
+
+  logger.info('Unverified signup cleanup job scheduled (daily at 3 AM)')
 }
 
 export const scheduleDailyStatsJob = (): void => {
